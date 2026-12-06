@@ -103,6 +103,35 @@ distinguir. Ahora:
 Ninguno lleva nombre, teléfono ni email: solo de dónde salió el clic. No toqué
 ninguna cuenta de Analytics ni de Meta, solo los eventos que manda la página.
 
+## El aviso por mail
+
+Cada consulta nueva te manda un mail apenas queda guardada, con el nombre, el
+contacto, lo que pidió y un botón para contestarle por WhatsApp. Sale a la
+cuenta que ejecuta el script (la tuya); no hay ninguna dirección escrita en el
+código, que vive en un repositorio público. Si alguna vez querés que vaya a
+otro lado, se carga `AVISO_EMAIL` en las propiedades del script.
+
+Tres cosas que conviene tener claras:
+
+- **El mail sale después de escribir la fila, y aparte.** Si Gmail falla, la
+  consulta igual quedó guardada y la página igual la confirma. Para que eso no
+  pase inadvertido, la columna **Aviso** de la planilla dice si el mail salió o
+  por qué no.
+- **Un reintento no vuelve a avisar.** Es la misma consulta, con el mismo id.
+- **Un clic suelto a un botón de WhatsApp de la página no genera mail**, porque
+  no es una consulta guardada: no hay nombre ni teléfono, solo un clic. Eso te
+  llega como lo que es, un mensaje en WhatsApp. Lo que sí avisa es el cierre de
+  la tasación guiada, las dos salidas: «que me escriba» y «seguir por
+  WhatsApp». Ahí el nombre y el contacto ya están cargados.
+
+El botón de WhatsApp del mail lo armo con el número que dejó la persona. Si
+escribió el teléfono sin el código de área, el botón no aparece: prefiero eso
+antes que mandarte a un chat equivocado.
+
+Para probarlo sin ensuciar la planilla: en el editor del script, elegí la
+función `probarAviso` y tocá Ejecutar. Manda el mail de ejemplo y no escribe
+ninguna fila.
+
 ## El tracker
 
 **Ya está hecho**, en la rama `consultas-al-tracker` de `castro-ai`. Cada consulta

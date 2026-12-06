@@ -36,6 +36,27 @@
  * (o editar la existente y subirle la versión): si no, sigue corriendo la vieja.
  *
  * ---------------------------------------------------------------------------
+ * EL AVISO POR MAIL
+ *
+ * Cada consulta nueva te manda un mail. No hace falta configurar nada: sale a
+ * la cuenta que ejecuta el script (la tuya). Si alguna vez querés que vaya a
+ * otra dirección, o a varias, cargá en
+ *   Configuración del proyecto → Propiedades del script
+ *     AVISO_EMAIL = direccion@ejemplo.com, otra@ejemplo.com
+ *
+ * El mail sale DESPUÉS de que la fila ya está escrita, y si falla no rompe el
+ * guardado: la consulta igual queda. Para que eso no pase inadvertido, la
+ * columna "Aviso" de la planilla dice si el mail salió o por qué no.
+ *
+ * Los duplicados (la misma consulta reintentada) no vuelven a avisar.
+ *
+ * Ojo con lo que el mail NO cubre: un clic suelto a un botón de WhatsApp de la
+ * página no es una consulta guardada y no genera mail. Eso te llega como lo que
+ * es, un mensaje en WhatsApp. Lo que sí avisa es el cierre de la tasación
+ * guiada, tanto "que me escriba" como "seguir por WhatsApp": ahí ya tenés el
+ * nombre y el contacto cargados, y la ficha se guarda igual.
+ *
+ * ---------------------------------------------------------------------------
  * CONTRATO CON LA PÁGINA
  *
  * Entra  (POST, cuerpo JSON como text/plain para no disparar el preflight):
@@ -52,6 +73,7 @@
  */
 
 var HOJA = 'Consultas';
+var ZONA = 'America/Argentina/Buenos_Aires';
 
 /* El id de solicitud es lo que evita dos fichas por la misma consulta: si el
    visitante toca dos veces, reintenta o recarga, vuelve el mismo id y acá se
@@ -76,17 +98,33 @@ function doPost(e) {
       return responder({ ok: true, guardado: true, duplicado: true, ref: id.slice(0, 8) });
     }
 
+    var consulta = {
+      id:       id,
+      nombre:   String(d.nombre   || ''),
+      contacto: String(d.contacto || ''),
+      detalle:  String(d.detalle  || ''),
+      origen:   String(d.origen   || ''),
+      recibido: new Date()
+    };
+
     hoja.appendRow([
-      new Date(),                      // cuándo lo recibí yo
+      consulta.recibido,               // cuándo lo recibí yo
       id,                              // id de solicitud
-      String(d.nombre   || ''),
-      String(d.contacto || ''),
-      String(d.detalle  || ''),
-      String(d.origen   || ''),
+      consulta.nombre,
+      consulta.contacto,
+      consulta.detalle,
+      consulta.origen,
       String(d.cuando   || ''),        // cuándo lo mandó el navegador
-      'nueva'                          // estado, para el seguimiento a mano
+      'nueva',                         // estado, para el seguimiento a mano
+      ''                               // aviso por mail, se completa abajo
     ]);
     SpreadsheetApp.flush();            // recién acá está escrito de verdad
+
+    /* El mail va después de que la fila ya está escrita, y aparte: si Gmail se
+       queda sin cuota o falla, la consulta igual quedó guardada y la página
+       igual tiene que poder confirmar. Lo que no se hace es tragarse el error:
+       queda anotado en la columna Aviso de la planilla. */
+    anotarAviso(hoja, hoja.getLastRow(), avisarPorMail(consulta));
 
     /* El tracker no se entera por acá: Castro AI guarda todo en el teléfono, no
        en un servidor, así que no hay a dónde empujarle una ficha. Se la lleva él
@@ -167,10 +205,144 @@ function hojaDeConsultas() {
   if (!hoja) {
     hoja = libro.insertSheet(HOJA);
     hoja.appendRow(['Recibido', 'Id de solicitud', 'Nombre', 'Contacto',
-                    'Detalle', 'Origen', 'Enviado', 'Estado']);
+                    'Detalle', 'Origen', 'Enviado', 'Estado', 'Aviso']);
     hoja.setFrozenRows(1);
   }
+  /* La columna Aviso se agregó después, así que puede faltar en la planilla
+     que ya venía andando. Se pone sola la primera vez. */
+  if (hoja.getLastColumn() < 9 || !String(hoja.getRange(1, 9).getValue()).trim()) {
+    hoja.getRange(1, 9).setValue('Aviso');
+  }
   return hoja;
+}
+
+/* ===========================================================================
+   AVISO POR MAIL
+
+   Devuelve el texto que va a la columna Aviso: 'mandado ...' o 'FALLÓ: ...'.
+   Nunca tira: avisar es importante, pero no tanto como guardar.
+   =========================================================================== */
+
+function avisarPorMail(c) {
+  try {
+    var para = destinatarios();
+    if (!para) return 'sin destinatario';
+
+    var cuando = Utilities.formatDate(c.recibido, ZONA, "d/M/yyyy 'a las' HH:mm");
+    var quien  = c.nombre || 'Alguien sin nombre';
+    var wa     = linkWhatsApp(c.contacto);
+    var planilla = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+
+    var lineas = [
+      quien + ' te dejó una consulta en llamaloafer.com.ar.',
+      '',
+      'Contacto: ' + (c.contacto || '(no dejó)'),
+      'Pidió:    ' + (etiquetaOrigen(c.origen) || '(sin dato)'),
+      'Cuándo:   ' + cuando,
+      '',
+      c.detalle || '(sin detalle)',
+      '',
+      wa ? ('Contestarle por WhatsApp: ' + wa) : '',
+      'Ver la planilla: ' + planilla,
+      '',
+      'Ref ' + c.id.slice(0, 8)
+    ].filter(function (l) { return l !== ''; });
+
+    var html =
+      '<div style="font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#111">' +
+        '<p style="margin:0 0 14px"><b>' + esc(quien) + '</b> te dejó una consulta en llamaloafer.com.ar.</p>' +
+        '<table cellpadding="0" cellspacing="0" style="margin:0 0 14px;font-size:15px">' +
+          fila('Contacto', c.contacto || '(no dejó)') +
+          fila('Pidió', etiquetaOrigen(c.origen) || '(sin dato)') +
+          fila('Cuándo', cuando) +
+        '</table>' +
+        '<p style="margin:0 0 16px;padding:12px 14px;background:#f4f5f7;border-radius:10px">' +
+          esc(c.detalle || '(sin detalle)') +
+        '</p>' +
+        (wa ? '<p style="margin:0 0 10px"><a href="' + wa + '" style="display:inline-block;' +
+              'background:#25D366;color:#fff;text-decoration:none;padding:11px 18px;' +
+              'border-radius:999px;font-weight:600">Contestarle por WhatsApp</a></p>' : '') +
+        '<p style="margin:0 0 4px;font-size:13px"><a href="' + planilla + '" style="color:#555">Ver la planilla</a></p>' +
+        '<p style="margin:0;font-size:12px;color:#888">Ref ' + esc(c.id.slice(0, 8)) +
+          (wa ? ' · el link de WhatsApp lo armo con el número que dejó: si está incompleto, no va a abrir el chat' : '') +
+        '</p>' +
+      '</div>';
+
+    MailApp.sendEmail({
+      to: para,
+      subject: 'Consulta de la web: ' + quien + (c.contacto ? ' (' + c.contacto + ')' : ''),
+      body: lineas.join('\n'),
+      htmlBody: html,
+      name: 'Consultas de llamaloafer'
+    });
+
+    return 'mandado ' + Utilities.formatDate(new Date(), ZONA, 'd/M HH:mm');
+
+  } catch (err) {
+    return 'FALLÓ: ' + String(err);
+  }
+}
+
+/* Por defecto, la cuenta que ejecuta el script: así no hay ninguna dirección
+   escrita en el código, que vive en un repositorio público. */
+function destinatarios() {
+  var prop = PropertiesService.getScriptProperties().getProperty('AVISO_EMAIL');
+  if (prop && prop.trim()) return prop.trim();
+  return Session.getEffectiveUser().getEmail() || '';
+}
+
+function anotarAviso(hoja, fila, texto) {
+  try { hoja.getRange(fila, 9).setValue(texto); } catch (err) { /* no vale romper por esto */ }
+}
+
+/* "pidio que lo contacten" / "abrio WhatsApp" dicho en criollo, para no tener
+   que acordarse de qué quiere decir cada uno a las siete de la mañana. */
+function etiquetaOrigen(origen) {
+  var o = String(origen || '').toLowerCase();
+  if (o.indexOf('whatsapp') >= 0) return 'Abrió WhatsApp (puede que ya te haya escrito)';
+  if (o.indexOf('contacten') >= 0) return 'Que lo contactes vos';
+  if (o.indexOf('reintento') >= 0) return 'Que lo contactes vos (reintentó el envío)';
+  return String(origen || '');
+}
+
+/* El contacto puede ser un mail o un teléfono, y el teléfono viene como lo
+   escribió la persona. Solo armo el link si quedan los 10 dígitos de un celular
+   argentino; si no, prefiero no mostrar un botón que lleva a un chat vacío. */
+function linkWhatsApp(contacto) {
+  var txt = String(contacto || '');
+  if (txt.indexOf('@') >= 0) return '';
+  var d = txt.replace(/[^0-9]/g, '');
+  d = d.replace(/^54/, '').replace(/^9/, '').replace(/^0/, '');
+  d = d.replace(/^(\d{2,4})15/, '$1');          // el 15 del medio, si lo dejó
+  /* Ningún código de área empieza con 15: si quedó así es que escribió el
+     teléfono sin el código, y prefiero no mandarte a un chat equivocado. */
+  if (d.indexOf('15') === 0) return '';
+  if (d.length < 10 || d.length > 11) return '';
+  return 'https://wa.me/549' + d;
+}
+
+function esc(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function fila(etiqueta, valor) {
+  return '<tr><td style="padding:2px 14px 2px 0;color:#666">' + esc(etiqueta) + '</td>' +
+         '<td style="padding:2px 0"><b>' + esc(valor) + '</b></td></tr>';
+}
+
+/* Para probar el mail sin ensuciar la planilla ni mandar una consulta inventada
+   desde la web: Ejecutar → probarAviso. Escribe cero filas. */
+function probarAviso() {
+  var r = avisarPorMail({
+    id: 'prueba00-0000-0000',
+    nombre: 'PRUEBA (no es una consulta real)',
+    contacto: '11 5037-9426',
+    detalle: 'Departamento de 3 ambientes · Zona: Palermo · Esto es una prueba del aviso por mail.',
+    origen: 'pidio que lo contacten',
+    recibido: new Date()
+  });
+  Logger.log(r);
+  return r;
 }
 
 function buscarId(hoja, id) {
