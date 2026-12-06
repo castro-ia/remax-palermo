@@ -20,11 +20,10 @@ Sale con código 1 y lista los archivos donde quedó el número viejo.
 
 ## A confirmar (no lo puedo decidir yo)
 
-1. **Reseñas: hay dos números distintos para lo mismo.**
-   `datos-resenas.json` dice **103 + 162 = 265**.
-   `llms.txt` dice **96 + 161 = 257**.
-   No toqué ninguno de los dos: hay que mirar Google y decidir cuál es el bueno.
-   El revisor marca esta diferencia hoy mismo.
+1. ~~**Reseñas: hay dos números distintos para lo mismo.**~~
+   Resuelto el 6/12/2026: Fernando confirmó **103 (Palermo) + 162 (San Justo) = 265**.
+   `llms.txt` decía 96 + 161 y quedó alineado con `datos-resenas.json`, que es la fuente.
+   El revisor ya no marca nada.
 
 2. **Años en el mercado: 8.** Confirmar contra la fecha de matrícula o de
    ingreso a RE/MAX. Aparece en el hero, en la meta description, en el
@@ -40,7 +39,7 @@ Sale con código 1 y lista los archivos donde quedó el número viejo.
 5. **Lo que informó la auditoría no es lo que dice el código.** La auditoría
    habla de «4 años» y «148 reseñas» en algún lugar de la página. En el código
    publicado no existe ninguno de los dos: todos los lugares dicen 8 años, y
-   las reseñas son 103/162/265 salvo `llms.txt`, que dice 96/161. Si viste esos
+   las reseñas son 103/162/265 en todos lados. Si viste esos
    números en algún lado, probablemente sea una versión vieja en caché o una
    pieza que no está en este repo (Instagram, el subdominio de RE/MAX, una
    publicidad). Decime dónde y lo corrijo.
