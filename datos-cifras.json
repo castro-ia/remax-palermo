@@ -1,0 +1,15 @@
+{
+  "_nota": "Fuente única de las cifras de trayectoria que se repiten en toda la web. Si cambia una, se cambia acá y después se corre scripts/revisar-cifras.py, que avisa en qué archivos quedó el número viejo. Las reseñas NO van acá: su fuente es datos-resenas.json.",
+  "actualizado": "2026-12-05",
+  "confirmado_por_fernando": false,
+  "cifras": {
+    "anios_en_el_mercado": 8,
+    "operaciones_cerradas": 260,
+    "horas_de_tasacion": 48
+  },
+  "a_confirmar": [
+    "anios_en_el_mercado: la web dice 8. Confirmar contra la fecha de matrícula / de ingreso a RE/MAX.",
+    "operaciones_cerradas: la web dice 260+. Confirmar contra el cierre del año en el panel de RE/MAX.",
+    "reseñas: datos-resenas.json dice 103 (Palermo) + 162 (San Justo) = 265. llms.txt dice 96 + 161 = 257. Son dos números distintos para lo mismo: hay que decidir cuál es el bueno."
+  ]
+}

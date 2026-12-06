@@ -195,6 +195,10 @@ a.chip:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
 .chip .stars{color:#FFC53D;letter-spacing:-1px;font-size:13px}
 
 .cta-row{display:flex;flex-direction:column;gap:11px;margin-top:28px}
+/* el camino a las propiedades sigue estando, pero sin pelearle al CTA */
+.hero-mas{margin-top:14px;font-size:14.5px}
+.hero-mas a{color:rgba(255,255,255,.82);text-decoration:underline;text-underline-offset:3px}
+.hero-mas a:hover{color:#fff}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
   padding:16px 24px;border-radius:14px;font-size:16px;font-weight:700;
@@ -449,7 +453,7 @@ select option{background:#0F1F42;color:#fff}
 
 /* ---------- tasación guiada, dentro de un iPhone ----------
    El mismo formulario de siempre, pero de a una pregunta y con cara de
-   WhatsApp. Las respuestas caen en los inputs ocultos, así guardarLead()
+   WhatsApp. Las respuestas caen en los inputs ocultos, así guardarConsulta()
    sigue leyendo exactamente lo mismo. */
 .fono-caja{display:flex;justify-content:center}
 .fono{
@@ -1714,13 +1718,16 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
           <a class="chip" href="https://www.google.com/maps?cid=6989701403040711240" target="_blank" rel="noopener"><span class="stars">★★★★★</span> <span data-rs="chip-sanjusto">4,9 San Justo · 162 reseñas</span></a>
         </div>
 
+        <!-- Un texto por destino: el botón principal lleva al chat de tasación
+             de esta misma página; el alternativo abre WhatsApp y lo dice. -->
         <div class="cta-row">
+          <a class="btn btn-red" href="#tasacion">Pedí tu tasación sin cargo</a>
           <a class="btn btn-wa" href="https://wa.me/5491150379426?text=Hola%20Fernando%2C%20quiero%20mi%20pre-tasaci%C3%B3n%20sin%20cargo.%20Mi%20propiedad%20est%C3%A1%20en%3A" target="_blank" rel="noopener">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.3-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.2-.2.4-.5.6-.7.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.7-.9-2.3-.2-.5-.4-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .1.2 1.9 3 4.7 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.2-.2-.3-.3zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2z"/></svg>
-            Cuánto vale mi propiedad
+            Prefiero WhatsApp
           </a>
-          <a class="btn btn-ghost" href="#propiedades">Ver propiedades</a>
         </div>
+        <p class="hero-mas"><a href="#propiedades">Ver propiedades en venta</a></p>
       </div>
 
       <div class="portrait-wrap rv">
@@ -1732,7 +1739,7 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
           <span class="hof">Lifetime Achievement</span>
         </div>
         <div class="badge-float">
-          <span class="n">260+</span>
+          <span class="n" data-perfil="operaciones" data-perfil-suf="+">260+</span>
           <span class="t">Operaciones<br>cerradas</span>
         </div>
       </div>
@@ -1742,10 +1749,10 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
   <div class="stats">
     <div class="wrap" style="padding-inline:0">
       <div class="stats-grid">
-        <div class="stat"><b data-count="260" data-suf="+">260+</b><span>Operaciones</span></div>
-        <div class="stat"><b data-count="8" data-suf=" años">8 años</b><span>En el mercado</span></div>
+        <div class="stat"><b data-count="260" data-suf="+" data-perfil="operaciones">260+</b><span>Operaciones</span></div>
+        <div class="stat"><b data-count="8" data-suf=" años" data-perfil="anios">8 años</b><span>En el mercado</span></div>
         <div class="stat"><b data-count="265" data-rs="total-stat">265</b><span>Reseñas Google</span></div>
-        <div class="stat"><b data-count="48" data-suf="hs">48hs</b><span>Tasación lista</span></div>
+        <div class="stat"><b data-count="48" data-suf="hs" data-perfil="horas">48hs</b><span>Tasación lista</span></div>
       </div>
     </div>
   </div>
@@ -2880,7 +2887,7 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
 <div class="dock" id="dock">
   <a class="btn btn-wa" href="https://wa.me/5491150379426?text=Hola%20Fernando%2C%20quiero%20tasar%20mi%20propiedad" target="_blank" rel="noopener">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.3-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.2-.2.4-.5.6-.7.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.7-.9-2.3-.2-.5-.4-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .1.2 1.9 3 4.7 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.2-.2-.3-.3zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2z"/></svg>
-    Tasar mi propiedad
+    Hablemos por WhatsApp
   </a>
   <a class="btn btn-dark sm" href="tel:+5491150379426" aria-label="Llamar">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.6 3h3l1.5 4.2-2.1 1.5a12 12 0 0 0 6.3 6.3l1.5-2.1L21 14.4v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3z"/></svg>
@@ -3056,6 +3063,30 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
 <script>
 (function(){
   "use strict";
+
+  /* ================= CIFRAS DE TRAYECTORIA =================
+     Un solo lugar para los números que se repiten en toda la página. Antes
+     estaban escritos a mano en cada lugar, así que alcanzaba con olvidarse de
+     uno para que la página se contradijera sola.
+
+     Son los mismos valores que declara datos-cifras.json, que es la fuente.
+     Las reseñas NO están acá: su fuente es datos-resenas.json, que es lo que
+     actualiza el workflow. scripts/revisar-cifras.py compara las dos cosas
+     contra todos los lugares donde aparecen (meta, guías, llms.txt, JSON-LD)
+     y avisa si alguno quedó distinto.
+
+     Estos números los tiene que confirmar Fernando antes de publicar:
+     están listados en CIFRAS.md. Acá no se inventa ni se actualiza nada. */
+  var PERFIL={ anios:8, operaciones:260, horas:48 };
+
+  document.querySelectorAll("[data-perfil]").forEach(function(el){
+    var v=PERFIL[el.dataset.perfil];
+    if(v===undefined) return;
+    var suf=el.dataset.perfilSuf||el.dataset.suf||"";
+    el.textContent=v+suf;
+    /* el contador animado lee data-count, así que también hay que darle el valor */
+    if(el.hasAttribute("data-count")) el.setAttribute("data-count",String(v));
+  });
 
   /* year */
   var y=document.getElementById("yr"); if(y) y.textContent=new Date().getFullYear();
@@ -3351,50 +3382,196 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
   }
 
 
-  /* un solo lugar para avisarle a Analytics y a Meta que hubo una consulta.
-     A Meta le va solo el origen, nunca datos de la persona */
-  function marcarLead(metodo,origen){
-    if(typeof gtag==="function") gtag("event","generate_lead",{method:metodo,origen:origen});
+  /* ================= MEDICIÓN =================
+     Dos cosas distintas, dos eventos distintos. Antes las dos disparaban
+     "generate_lead", así que en Analytics un clic a WhatsApp se contaba igual
+     que una consulta guardada y los números no se podían comparar.
+
+       whatsapp_click  → abrió WhatsApp. No sabemos si mandó el mensaje.
+       generate_lead   → la consulta quedó guardada y el servicio lo confirmó.
+
+     A ninguno de los dos le va el nombre, el teléfono ni el mail: solo de
+     dónde salió el clic. */
+  function medirWhatsApp(origen){
+    if(typeof gtag==="function") gtag("event","whatsapp_click",{origen:origen});
+    if(typeof fbq==="function")  fbq("track","Contact",{content_name:origen});
+  }
+  function medirConsultaGuardada(origen){
+    if(typeof gtag==="function") gtag("event","generate_lead",{method:"formulario",origen:origen});
     if(typeof fbq==="function")  fbq("track","Lead",{content_name:origen});
   }
 
-  /* mide cada clic a WhatsApp como oportunidad de venta */
+  /* cada clic a un link de WhatsApp, en toda la página */
   document.addEventListener("click",function(e){
     var a=e.target.closest&&e.target.closest('a[href*="wa.me"]');
     if(!a)return;
-    marcarLead("whatsapp",(a.innerText||"link").trim().slice(0,40));
+    medirWhatsApp((a.innerText||"link").trim().slice(0,40));
   });
 
-  /* ---- el lead se guarda aunque despues no manden el WhatsApp ----
-     Va a un Formulario de Google del propio Fernando: los datos quedan en una
-     planilla suya, no en un servicio de terceros. Se envia a ciegas (no-cors):
-     no podemos leer la respuesta, pero el envio llega igual. */
+
+  /* ================= GUARDADO DE CONSULTAS =================
+
+     La regla: la página solo dice "me llegó" cuando un servicio contesta que
+     la consulta quedó guardada.
+
+     Lo que había antes era un POST con mode:"no-cors" al Formulario de Google.
+     Esa respuesta es opaca a propósito: no se puede leer ni el status, así que
+     no prueba nada. Sirve como respaldo a ciegas, no como confirmación.
+
+     ENDPOINT_CONSULTAS es un Web App de Apps Script de la cuenta de Fernando
+     (el código está en scripts/apps-script-consultas.gs). Corre con su usuario,
+     escribe en su planilla y contesta JSON con CORS, así que la respuesta sí
+     se puede verificar. No hay ninguna credencial en el navegador: la URL /exec
+     es solo un endpoint.
+
+     Mientras ENDPOINT_CONSULTAS esté vacío la página manda el respaldo al
+     Formulario, pero NO afirma que llegó: muestra "no pudimos confirmar".
+
+     El id de solicitud viaja en el cuerpo y lo deduplica el servicio, así que
+     dos toques, un reintento o una recarga no crean dos fichas. */
+
+  var ENDPOINT_CONSULTAS = "https://script.google.com/macros/s/AKfycbzMUcMSsJbB3ecBcXOfpz5_G3Rw0B9AT6q14esPFZfr00e3BSDy8pJ1DTgfQYbs3YHQ/exec";
+
+  /* Para probarlo antes de publicar: en localhost se puede apuntar a un
+     servicio de prueba sin tocar este archivo, con
+       localStorage.setItem("castro:endpoint-consultas","http://127.0.0.1:8788/lead")
+     Solo se lee si el dominio es localhost, así que en llamaloafer.com.ar
+     no hay forma de desviar las consultas desde el navegador. */
+  try{
+    if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))
+      ENDPOINT_CONSULTAS = localStorage.getItem("castro:endpoint-consultas") || ENDPOINT_CONSULTAS;
+  }catch(e){}
+
+  /* el respaldo de siempre: el Formulario de Google de Fernando */
   var FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLScAPjPvjehKn1JTQk25CrQFYBzbhqGcQWh4WtW4bzaQ6KnQlg/formResponse";
   var CAMPOS={nombre:"entry.1778791016", contacto:"entry.1825076174", detalle:"entry.1281496687"};
 
-  function guardarLead(origen){
-    try{
-      var v=function(id){ var e=document.getElementById(id); return e?e.value.trim():""; };
-      var detalle=[v("tipo") && (v("tipo")+(v("amb") ? " de "+v("amb") : "")),
-                   v("barrio") ? "Zona: "+v("barrio") : "",
-                   v("m2") ? "Superficie: "+v("m2")+" m²" : "",
-                   v("estado") ? "Estado: "+v("estado") : "",
-                   v("plazo") ? "Plazo: "+v("plazo") : "",
-                   v("tel") ? "Tel: "+v("tel") : "",
-                   "Origen: "+origen].filter(Boolean).join(" · ");
-      var datos=new FormData();
-      datos.append(CAMPOS.nombre, v("nombre"));
+  var CONSULTA_CLAVE="castro:consulta";
+
+  function nuevoId(){
+    try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+    return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  }
+
+  function leerGuardada(){
+    try{ return JSON.parse(sessionStorage.getItem(CONSULTA_CLAVE)||"null"); }catch(e){ return null; }
+  }
+  function anotar(ficha){
+    try{ sessionStorage.setItem(CONSULTA_CLAVE, JSON.stringify(ficha)); }catch(e){}
+  }
+  function olvidarConsulta(){
+    try{ sessionStorage.removeItem(CONSULTA_CLAVE); }catch(e){}
+  }
+
+  /* Arma la ficha una sola vez por solicitud. El id se reusa mientras la
+     consulta no se haya confirmado, incluso después de recargar la página,
+     así que el reintento no abre una ficha nueva. */
+  function fichaConsulta(origen){
+    var v=function(id){ var e=document.getElementById(id); return e?e.value.trim():""; };
+    var antes=leerGuardada();
+    var id=(antes && antes.id) || nuevoId();
+    var detalle=[v("tipo") && (v("tipo")+(v("amb") ? " de "+v("amb") : "")),
+                 v("barrio") ? "Zona: "+v("barrio") : "",
+                 v("m2") ? "Superficie: "+v("m2")+" m²" : "",
+                 v("estado") ? "Estado: "+v("estado") : "",
+                 v("plazo") ? "Plazo: "+v("plazo") : "",
+                 v("tel") ? "Tel: "+v("tel") : "",
+                 "Origen: "+origen,
+                 /* la referencia también viaja en el texto: el Formulario no
+                    tiene columna propia para el id y no lo vamos a tocar */
+                 "Ref: "+id].filter(Boolean).join(" · ");
+    var ficha={
+      id:id,
+      nombre:v("nombre"),
       /* el que contesta con el teléfono no deja mail: va igual a la columna
          de contacto, para no tener que buscarlo dentro del detalle */
-      datos.append(CAMPOS.contacto, v("email") || v("tel"));
-      datos.append(CAMPOS.detalle, detalle);
+      contacto:v("email") || v("tel"),
+      detalle:detalle,
+      origen:origen,
+      cuando:new Date().toISOString(),
+      respaldado:(antes && antes.respaldado) || false
+    };
+    anotar(ficha);
+    return ficha;
+  }
+
+  /* El respaldo a ciegas. Se manda una sola vez por solicitud y no devuelve
+     nada: su resultado no cuenta como confirmación. */
+  function respaldoFormulario(ficha){
+    if(ficha.respaldado) return;
+    /* Desde localhost no se le manda nada al Formulario de verdad: probar la
+       página no tiene por qué ensuciar la planilla con consultas inventadas. */
+    try{
+      if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){
+        ficha.respaldado=true; anotar(ficha);
+        if(window.console) console.info("[prueba] respaldo al Formulario salteado:", ficha.id);
+        return;
+      }
+    }catch(e){}
+    try{
+      var datos=new FormData();
+      datos.append(CAMPOS.nombre, ficha.nombre);
+      datos.append(CAMPOS.contacto, ficha.contacto);
+      datos.append(CAMPOS.detalle, ficha.detalle);
       fetch(FORM_URL,{method:"POST",mode:"no-cors",body:datos});
+      ficha.respaldado=true;
+      anotar(ficha);
     }catch(e){ /* si falla, no bloqueamos al visitante */ }
+  }
+
+  var guardando=false;
+
+  /* Devuelve una promesa con {estado: ...}:
+       "guardado"      el servicio confirmó → único caso en que se le avisa
+                       a la persona que llegó, y el único que mide generate_lead
+       "sin_confirmar" no hay endpoint todavía: quedó el respaldo a ciegas
+       "error"         red caída, timeout o el servicio contestó mal
+       "en_curso"      ya hay un envío andando (doble toque) */
+  function guardarConsulta(origen){
+    if(guardando) return Promise.resolve({estado:"en_curso"});
+    guardando=true;
+    var ficha=fichaConsulta(origen);
+
+    if(!ENDPOINT_CONSULTAS){
+      respaldoFormulario(ficha);
+      guardando=false;
+      return Promise.resolve({estado:"sin_confirmar", motivo:"sin_endpoint", ficha:ficha});
+    }
+
+    var corte=("AbortController" in window) ? new AbortController() : null;
+    var reloj=setTimeout(function(){ if(corte) corte.abort(); }, 12000);
+
+    return fetch(ENDPOINT_CONSULTAS,{
+        method:"POST",
+        /* text/plain a propósito: evita el preflight OPTIONS, que los Web App
+           de Apps Script no contestan. El cuerpo sigue siendo JSON. */
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({id:ficha.id, nombre:ficha.nombre, contacto:ficha.contacto,
+                             detalle:ficha.detalle, origen:ficha.origen, cuando:ficha.cuando}),
+        signal:corte?corte.signal:undefined
+      })
+      .then(function(r){
+        if(!r.ok) throw new Error("http "+r.status);
+        return r.json();
+      })
+      .then(function(d){
+        if(!d || d.ok!==true || d.guardado!==true) throw new Error("sin confirmacion");
+        olvidarConsulta();
+        return {estado:"guardado", duplicado:d.duplicado===true,
+                ref:d.ref || ficha.id.slice(0,8), ficha:ficha};
+      })
+      .catch(function(err){
+        /* la red se cortó o el servicio falló: al menos queda la copia a ciegas,
+           con la misma Ref para que se pueda cruzar después */
+        respaldoFormulario(ficha);
+        return {estado:"error", motivo:String((err&&err.message)||err), ficha:ficha};
+      })
+      .then(function(res){ clearTimeout(reloj); guardando=false; return res; });
   }
 
   /* ---- tasación guiada ----
      Una pregunta por vez, como un chat. Cada respuesta cae en el input oculto
-     que le corresponde, así guardarLead() sigue leyendo exactamente lo mismo
+     que le corresponde, así fichaConsulta() sigue leyendo exactamente lo mismo
      que cuando esto era un formulario largo. */
   var hilo = document.getElementById("chatHilo"),
       pie  = document.getElementById("chatPie"),
@@ -3463,7 +3640,7 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
     }
 
     /* El contacto puede venir como teléfono o como mail: lo mando al input
-       que corresponda, que son los dos que mira guardarLead(). */
+       que corresponda, que son los dos que mira fichaConsulta(). */
     function validoContacto(v){
       if(v.indexOf("@")>-1) return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
       return v.replace(/\D/g,"").length>=8;
@@ -3553,6 +3730,9 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
       return p.join("\n");
     }
 
+    var SVG_WA='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.3-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.2-.2.4-.5.6-.7.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.7-.9-2.3-.2-.5-.4-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .1.2 1.9 3 4.7 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.2-.2-.3-.3zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2z"/></svg>';
+    var LINK_WA="https://wa.me/5491150379426?text=";
+
     function cerrar(){
       var esc=escribiendo();
       setTimeout(function(){
@@ -3561,30 +3741,100 @@ footer{background:var(--navy);color:rgba(255,255,255,.66);padding:46px 0 112px;f
         burbuja(comoTeLlamo+". Con esto armo el análisis comparativo de tu zona y te lo mando en 24 a 48 horas.","el");
         burbuja("¿Te lo paso por WhatsApp ahora o preferís que te escriba yo?","el");
         medir("tasacion_completa",{campos_llenos:Object.keys(resp).length});
-        pintarPie(
-          '<div class="chat-cierre">'+
-            '<button type="button" class="btn btn-wa" id="chatWa">'+
-              '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.3-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.2-.2.4-.5.6-.7.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.7-.9-2.3-.2-.5-.4-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .1.2 1.9 3 4.7 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.2-.2-.3-.3zM12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2z"/></svg>'+
-              'Mandarlo por WhatsApp'+
-            '</button>'+
-            '<button type="button" class="btn btn-ghost" id="chatSolo" style="font-size:15px;padding:14px 20px">Dejámelo acá, escribime vos</button>'+
-            '<p class="chat-ayuda" id="chatFin">Guardo tu consulta para poder responderte. No la comparto con nadie.</p>'+
-          '</div>'
-        );
-        document.getElementById("chatWa").addEventListener("click",function(){
-          medir("tasacion_cierre",{via:"whatsapp"});
-          marcarLead("whatsapp","tasacion guiada");
-          guardarLead("abrio WhatsApp");
-          window.open("https://wa.me/5491150379426?text="+encodeURIComponent(resumen()),"_blank","noopener");
-        });
-        document.getElementById("chatSolo").addEventListener("click",function(){
-          medir("tasacion_cierre",{via:"que me escriba"});
-          marcarLead("formulario","tasacion guiada");
-          guardarLead("pidio que lo contacten");
-          pintarPie('<p class="chat-ayuda" style="color:#3ADB7C;font-size:14px">¡Listo! Te escribo dentro de las próximas horas.</p>');
-          burbuja("Listo, ya me llegó. Te escribo dentro de las próximas horas.","el");
-        });
+        pedirCierre();
       }, 620);
+    }
+
+    /* Los dos caminos del cierre. Se vuelve a pintar entero en cada estado,
+       así nunca quedan dos botones vivos a la vez. */
+    function pedirCierre(){
+      pintarPie(
+        '<div class="chat-cierre">'+
+          '<button type="button" class="btn btn-wa" id="chatWa">'+SVG_WA+'Mandarlo por WhatsApp</button>'+
+          '<button type="button" class="btn btn-ghost" id="chatSolo" style="font-size:15px;padding:14px 20px">Dejámelo acá, escribime vos</button>'+
+          '<p class="chat-ayuda" id="chatFin">Guardo tu consulta para poder responderte. No la comparto con nadie.</p>'+
+        '</div>'
+      );
+      document.getElementById("chatWa").addEventListener("click", irAWhatsApp);
+      document.getElementById("chatSolo").addEventListener("click", dejarloAca);
+    }
+
+    /* Mientras se procesa: los botones quedan muertos y se ve "Enviando…".
+       Esto es solo lo que se ve. Lo que de verdad evita dos fichas es el id de
+       solicitud, que deduplica el servicio: deshabilitar el botón no alcanza
+       si la persona recarga y vuelve a mandar. */
+    function enProceso(aviso){
+      var caja=pie.querySelector(".chat-cierre");
+      if(caja) caja.querySelectorAll("button").forEach(function(b){
+        b.disabled=true;
+        b.setAttribute("aria-busy","true");
+        b.style.opacity=".55";
+        b.style.pointerEvents="none";
+      });
+      var b2=document.getElementById("chatSolo")||document.getElementById("chatReintentar");
+      if(b2) b2.textContent="Enviando…";
+      var fin=document.getElementById("chatFin");
+      if(fin && aviso) fin.textContent=aviso;
+    }
+
+    /* El único lugar de la página que puede decir "me llegó" */
+    function confirmado(res, abrioWa){
+      medirConsultaGuardada("tasacion guiada");
+      pintarPie('<p class="chat-ayuda" style="color:#3ADB7C;font-size:14px">Consulta guardada'+
+                (res.ref?" · Ref "+res.ref:"")+'. Te escribo dentro de las próximas horas.</p>');
+      if(abrioWa)
+        burbuja("Te abrí WhatsApp. Mandame el mensaje y te contesto; la copia ya quedó guardada de este lado.","el");
+      else if(res.duplicado)
+        burbuja("Esta consulta ya la tenía. No te dupliqué nada: te escribo dentro de las próximas horas.","el");
+      else
+        burbuja("Listo, ya me llegó. Te escribo dentro de las próximas horas.","el");
+    }
+
+    /* Falló o no se pudo verificar. Nada de "ya me llegó". Las respuestas
+       siguen en los inputs ocultos y en sessionStorage, así que el reintento
+       manda exactamente lo mismo con el mismo id de solicitud. */
+    function sinConfirmar(res){
+      medir("tasacion_sin_confirmar",{motivo:res.motivo||res.estado});
+      burbuja("No pudimos confirmar el envío. Tus respuestas no se perdieron: las tengo acá.","el");
+      pintarPie(
+        '<div class="chat-cierre">'+
+          '<button type="button" class="btn btn-dark" id="chatReintentar" style="font-size:15px;padding:14px 20px">Reintentar el envío</button>'+
+          '<button type="button" class="btn btn-wa" id="chatWa">'+SVG_WA+'Seguir por WhatsApp</button>'+
+          '<p class="chat-ayuda" id="chatFin">Si preferís no esperar, mandame el mismo mensaje por WhatsApp.</p>'+
+        '</div>'
+      );
+      document.getElementById("chatWa").addEventListener("click", irAWhatsApp);
+      document.getElementById("chatReintentar").addEventListener("click",function(){
+        medir("tasacion_reintento",{});
+        enProceso("Reintentando el envío…");
+        guardarConsulta("reintento").then(resolverEnvio);
+      });
+    }
+
+    function resolverEnvio(res){
+      if(res.estado==="en_curso") return;     /* ya había un envío andando */
+      if(res.estado==="guardado") confirmado(res,false); else sinConfirmar(res);
+    }
+
+    function dejarloAca(){
+      medir("tasacion_cierre",{via:"que me escriba"});
+      enProceso("Estoy guardando tu consulta…");
+      guardarConsulta("pidio que lo contacten").then(resolverEnvio);
+    }
+
+    /* WhatsApp se abre primero y dentro del mismo clic: si no, el navegador lo
+       toma como popup y lo bloquea. Que se abra no significa que la persona
+       haya mandado el mensaje ni que la consulta esté guardada, así que eso se
+       dice por separado y recién cuando el servicio lo confirma. */
+    function irAWhatsApp(){
+      window.open(LINK_WA+encodeURIComponent(resumen()),"_blank","noopener");
+      medir("tasacion_cierre",{via:"whatsapp"});
+      medirWhatsApp("tasacion guiada");
+      enProceso("Te abrí WhatsApp. Mandame el mensaje para que me llegue.");
+      guardarConsulta("abrio WhatsApp").then(function(res){
+        if(res.estado==="en_curso") return;
+        if(res.estado==="guardado") confirmado(res,true); else sinConfirmar(res);
+      });
     }
 
     /* arranca cuando la tarjeta entra en pantalla, no al cargar la página */
