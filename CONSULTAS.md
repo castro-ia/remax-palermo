@@ -103,25 +103,58 @@ distinguir. Ahora:
 Ninguno lleva nombre, teléfono ni email: solo de dónde salió el clic. No toqué
 ninguna cuenta de Analytics ni de Meta, solo los eventos que manda la página.
 
-## Conectar el tracker
+## El tracker
 
-Hoy no hay nada. Dónde engancharlo y qué necesitás:
+**Ya está hecho**, en la rama `consultas-al-tracker` de `castro-ai`. Cada consulta
+de tasación aparece en Castro AI como una tarea tuya para hoy, con el detalle y
+el contacto.
 
-**Dónde:** dentro de `doPost` del Apps Script, justo después de
-`SpreadsheetApp.flush()` — está marcado con un comentario. Ahí la fila ya está
-escrita y tenés el id de solicitud para no duplicar del otro lado.
+### Por qué el teléfono las va a buscar en vez de que se las manden
 
-**Qué hace falta, según a dónde quieras mandarlo:**
+Castro AI guarda todo en IndexedDB, **en tu teléfono**. El server de Render no
+tiene base de datos: es un intermediario para Google Calendar, las push y el
+respaldo a Drive. Así que no hay a dónde empujarle una ficha desde afuera; el
+que tiene los datos es el que tiene que preguntar.
 
-- **Si el tracker lee la planilla:** nada más. Decime el nombre del libro y de
-  la pestaña y ajusto `HOJA` para que escriba donde el tracker ya mira.
-- **Si el tracker tiene API** (Castro AI en Render): necesito la URL del
-  endpoint que crea una ficha, cómo se autentica (token en header, lo mejor), y
-  que acepte el id de solicitud como clave para no duplicar. El token va en las
-  propiedades del script de Apps Script, **nunca en el navegador**.
-- **Si no tiene API:** se puede hacer al revés, que el tracker lea la planilla
-  con la API de Sheets. Para eso necesito que me digas qué permisos tiene hoy
-  la cuenta del tracker sobre el Drive de Fernando.
+Por eso el Apps Script ahora también contesta GET:
 
-En cualquiera de los tres casos, no asumas que el Formulario de Google ya
-alimenta el tracker: no lo hace.
+```
+GET <exec>?accion=consultas&clave=...&desde=<ISO>
+→ { ok:true, consultas:[ {id, nombre, contacto, detalle, origen, recibido} ], hasta:"<ISO>" }
+```
+
+`hasta` es el reloj de la planilla, no el del celular: si el teléfono está
+atrasado, igual no se saltea ninguna.
+
+### Lo que no se duplica, y por qué
+
+La tarea se guarda con el id `consulta-<id de solicitud>`. Como IndexedDB
+guarda por id, el mismo id que evita dos filas en la planilla evita dos tareas
+acá. Y una consulta que ya está cargada **no se vuelve a escribir**: si la
+marcaste como hecha o le cambiaste el texto, eso es tuyo y no lo pisa una
+sincronización.
+
+Se revisa solo al abrir la app, como mucho una vez cada 10 minutos, y en
+silencio: si no hay internet o falta configurarlo, no molesta.
+
+### Lo que falta hacer vos
+
+1. En el Apps Script: **Configuración del proyecto → Propiedades del script**,
+   agregar `CLAVE_LECTURA` con una frase larga inventada por vos.
+2. En Castro AI, **Ajustes → Consultas de la web**: pegar la URL `/exec` y esa
+   misma frase.
+
+Sin esa propiedad cargada, leer queda deshabilitado. No es un detalle: la URL
+`/exec` tiene que ser pública para que el navegador del visitante pueda mandar
+el POST, y del otro lado hay nombres y teléfonos de gente.
+
+### Una cosa que conviene que sepas
+
+**Castro AI no tiene contraseña.** Hoy, cualquiera que conozca la dirección de
+Render ve tus KPIs y tus prelistings. Por eso la clave de las consultas la
+pusimos en el teléfono y no en el código de la app: cualquier cosa que esté en
+el build la puede leer el que entre. Así, el que no tenga la clave no ve las
+consultas, aunque entre a la app.
+
+Eso tapa el agujero nuevo, no el que ya estaba. Si querés cerrarlo del todo
+hay que ponerle algún acceso a Castro AI, y eso es otra conversación.

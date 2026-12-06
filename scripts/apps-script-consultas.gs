@@ -26,6 +26,11 @@
  *      navegador del visitante, que no está logueado con tu cuenta)
  *  5. Copiá la URL que termina en /exec.
  *  6. En index.html, pegala en ENDPOINT_CONSULTAS.
+ *  7. Solo si querés que Castro AI se traiga las consultas:
+ *     Configuración del proyecto → Propiedades del script → agregar
+ *       CLAVE_LECTURA = una frase larga inventada por vos
+ *     y escribir esa misma frase en los Ajustes de Castro AI, en el teléfono.
+ *     Mientras esa propiedad no exista, nadie puede leer las consultas por GET.
  *
  * Cada vez que cambies este código hay que crear una implementación NUEVA
  * (o editar la existente y subirle la versión): si no, sigue corriendo la vieja.
@@ -83,8 +88,9 @@ function doPost(e) {
     ]);
     SpreadsheetApp.flush();            // recién acá está escrito de verdad
 
-    /* Si en algún momento querés que el tracker se entere solo, el enganche va
-       acá: ya tenés la fila escrita y el id para no duplicar del otro lado.
+    /* El tracker no se entera por acá: Castro AI guarda todo en el teléfono, no
+       en un servidor, así que no hay a dónde empujarle una ficha. Se la lleva él
+       solo con doGet(accion=consultas) cuando abrís la app.
        Ver CONSULTAS.md, "Conectar el tracker". */
 
     return responder({ ok: true, guardado: true, duplicado: false, ref: id.slice(0, 8) });
@@ -96,9 +102,63 @@ function doPost(e) {
   }
 }
 
-/* Para probar a mano desde el navegador que la implementación está viva */
-function doGet() {
-  return responder({ ok: true, servicio: 'consultas', hoja: HOJA });
+/**
+ * GET: dos cosas.
+ *
+ *   ?                              → chequeo de vida, para abrir en el navegador
+ *   ?accion=consultas&clave=...    → las consultas, para que Castro AI las importe
+ *       &desde=<ISO>               → opcional: solo las recibidas después de esa fecha
+ *
+ * Castro AI guarda sus datos en el teléfono, no en un servidor, así que no hay
+ * manera de empujarle una ficha desde acá: es él el que viene a buscarlas.
+ *
+ * La clave NO va en el código. Se carga una vez en
+ *   Configuración del proyecto → Propiedades del script → CLAVE_LECTURA
+ * y se escribe también, una sola vez, en los Ajustes de Castro AI en el teléfono.
+ * Sin esa propiedad cargada, leer queda deshabilitado: la URL /exec es pública y
+ * acá hay nombres y teléfonos de gente.
+ */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.accion !== 'consultas') {
+    return responder({ ok: true, servicio: 'consultas', hoja: HOJA });
+  }
+
+  var esperada = PropertiesService.getScriptProperties().getProperty('CLAVE_LECTURA');
+  if (!esperada) {
+    return responder({ ok: false, error: 'lectura deshabilitada: falta cargar CLAVE_LECTURA' });
+  }
+  if (String(p.clave || '') !== esperada) {
+    return responder({ ok: false, error: 'clave incorrecta' });
+  }
+
+  var hoja = hojaDeConsultas();
+  var ultima = hoja.getLastRow();
+  var consultas = [];
+  if (ultima >= 2) {
+    var filas = hoja.getRange(2, 1, ultima - 1, 8).getValues();
+    var desde = p.desde ? new Date(p.desde) : null;
+    if (desde && isNaN(desde.getTime())) desde = null;
+
+    for (var i = 0; i < filas.length; i++) {
+      var f = filas[i];
+      var recibido = f[0] instanceof Date ? f[0] : new Date(f[0]);
+      if (desde && !(recibido > desde)) continue;
+      consultas.push({
+        id: String(f[1]),
+        nombre: String(f[2]),
+        contacto: String(f[3]),
+        detalle: String(f[4]),
+        origen: String(f[5]),
+        recibido: recibido.toISOString()
+      });
+    }
+  }
+
+  /* 'hasta' es el reloj de esta planilla, no el del teléfono: si el celular
+     está atrasado o adelantado, pedir "lo que vino después de X" seguiría
+     funcionando igual. */
+  return responder({ ok: true, consultas: consultas, hasta: new Date().toISOString() });
 }
 
 function hojaDeConsultas() {
