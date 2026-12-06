@@ -128,9 +128,16 @@ El botón de WhatsApp del mail lo armo con el número que dejó la persona. Si
 escribió el teléfono sin el código de área, el botón no aparece: prefiero eso
 antes que mandarte a un chat equivocado.
 
-Para probarlo sin ensuciar la planilla: en el editor del script, elegí la
-función `probarAviso` y tocá Ejecutar. Manda el mail de ejemplo y no escribe
-ninguna fila.
+**El permiso se da una sola vez.** Google no deja que un script mande mails en
+tu nombre sin que lo autorices. Se hace en el editor del script: elegí la
+función `probarAviso`, tocá Ejecutar y aceptá el permiso que pide. Esa misma
+ejecución manda el mail de ejemplo y no escribe ninguna fila en la planilla,
+así que sirve de prueba y de autorización a la vez.
+
+Un detalle que costó encontrar: `probarAviso` manda el mail **sin** `try/catch`
+a propósito. El aviso de verdad sí está envuelto —para que un fallo de Gmail no
+se lleve puesta la consulta—, pero ese mismo `catch` se comía el pedido de
+permiso y Google nunca lo mostraba.
 
 ## El tracker
 

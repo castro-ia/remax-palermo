@@ -225,70 +225,87 @@ function hojaDeConsultas() {
 
 function avisarPorMail(c) {
   try {
-    var para = destinatarios();
-    if (!para) return 'sin destinatario';
-
-    var cuando = Utilities.formatDate(c.recibido, ZONA, "d/M/yyyy 'a las' HH:mm");
-    var quien  = c.nombre || 'Alguien sin nombre';
-    var wa     = linkWhatsApp(c.contacto);
-    var planilla = SpreadsheetApp.getActiveSpreadsheet().getUrl();
-
-    var lineas = [
-      quien + ' te dejó una consulta en llamaloafer.com.ar.',
-      '',
-      'Contacto: ' + (c.contacto || '(no dejó)'),
-      'Pidió:    ' + (etiquetaOrigen(c.origen) || '(sin dato)'),
-      'Cuándo:   ' + cuando,
-      '',
-      c.detalle || '(sin detalle)',
-      '',
-      wa ? ('Contestarle por WhatsApp: ' + wa) : '',
-      'Ver la planilla: ' + planilla,
-      '',
-      'Ref ' + c.id.slice(0, 8)
-    ].filter(function (l) { return l !== ''; });
-
-    var html =
-      '<div style="font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#111">' +
-        '<p style="margin:0 0 14px"><b>' + esc(quien) + '</b> te dejó una consulta en llamaloafer.com.ar.</p>' +
-        '<table cellpadding="0" cellspacing="0" style="margin:0 0 14px;font-size:15px">' +
-          fila('Contacto', c.contacto || '(no dejó)') +
-          fila('Pidió', etiquetaOrigen(c.origen) || '(sin dato)') +
-          fila('Cuándo', cuando) +
-        '</table>' +
-        '<p style="margin:0 0 16px;padding:12px 14px;background:#f4f5f7;border-radius:10px">' +
-          esc(c.detalle || '(sin detalle)') +
-        '</p>' +
-        (wa ? '<p style="margin:0 0 10px"><a href="' + wa + '" style="display:inline-block;' +
-              'background:#25D366;color:#fff;text-decoration:none;padding:11px 18px;' +
-              'border-radius:999px;font-weight:600">Contestarle por WhatsApp</a></p>' : '') +
-        '<p style="margin:0 0 4px;font-size:13px"><a href="' + planilla + '" style="color:#555">Ver la planilla</a></p>' +
-        '<p style="margin:0;font-size:12px;color:#888">Ref ' + esc(c.id.slice(0, 8)) +
-          (wa ? ' · el link de WhatsApp lo armo con el número que dejó: si está incompleto, no va a abrir el chat' : '') +
-        '</p>' +
-      '</div>';
-
-    MailApp.sendEmail({
-      to: para,
-      subject: 'Consulta de la web: ' + quien + (c.contacto ? ' (' + c.contacto + ')' : ''),
-      body: lineas.join('\n'),
-      htmlBody: html,
-      name: 'Consultas de llamaloafer'
-    });
-
+    var mail = armarAviso(c);
+    if (!mail) return 'FALLÓ: no sé a qué dirección avisarte (cargá AVISO_EMAIL)';
+    MailApp.sendEmail(mail);
     return 'mandado ' + Utilities.formatDate(new Date(), ZONA, 'd/M HH:mm');
-
   } catch (err) {
     return 'FALLÓ: ' + String(err);
   }
 }
 
-/* Por defecto, la cuenta que ejecuta el script: así no hay ninguna dirección
-   escrita en el código, que vive en un repositorio público. */
+/* Arma el mail pero no lo manda. Está separado a propósito: probarAviso() lo
+   manda sin red de contención, así Google pide el permiso en vez de que el
+   error se lo coma el catch de acá arriba. Devuelve null si no hay a quién. */
+function armarAviso(c) {
+  var para = destinatarios();
+  if (!para) return null;
+
+  var cuando = Utilities.formatDate(c.recibido, ZONA, "d/M/yyyy 'a las' HH:mm");
+  var quien  = c.nombre || 'Alguien sin nombre';
+  var wa     = linkWhatsApp(c.contacto);
+  var planilla = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+
+  var lineas = [
+    quien + ' te dejó una consulta en llamaloafer.com.ar.',
+    '',
+    'Contacto: ' + (c.contacto || '(no dejó)'),
+    'Pidió:    ' + (etiquetaOrigen(c.origen) || '(sin dato)'),
+    'Cuándo:   ' + cuando,
+    '',
+    c.detalle || '(sin detalle)',
+    '',
+    wa ? ('Contestarle por WhatsApp: ' + wa) : '',
+    'Ver la planilla: ' + planilla,
+    '',
+    'Ref ' + c.id.slice(0, 8)
+  ].filter(function (l) { return l !== ''; });
+
+  var html =
+    '<div style="font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#111">' +
+      '<p style="margin:0 0 14px"><b>' + esc(quien) + '</b> te dejó una consulta en llamaloafer.com.ar.</p>' +
+      '<table cellpadding="0" cellspacing="0" style="margin:0 0 14px;font-size:15px">' +
+        fila('Contacto', c.contacto || '(no dejó)') +
+        fila('Pidió', etiquetaOrigen(c.origen) || '(sin dato)') +
+        fila('Cuándo', cuando) +
+      '</table>' +
+      '<p style="margin:0 0 16px;padding:12px 14px;background:#f4f5f7;border-radius:10px">' +
+        esc(c.detalle || '(sin detalle)') +
+      '</p>' +
+      (wa ? '<p style="margin:0 0 10px"><a href="' + wa + '" style="display:inline-block;' +
+            'background:#25D366;color:#fff;text-decoration:none;padding:11px 18px;' +
+            'border-radius:999px;font-weight:600">Contestarle por WhatsApp</a></p>' : '') +
+      '<p style="margin:0 0 4px;font-size:13px"><a href="' + planilla + '" style="color:#555">Ver la planilla</a></p>' +
+      '<p style="margin:0;font-size:12px;color:#888">Ref ' + esc(c.id.slice(0, 8)) +
+        (wa ? ' · el link de WhatsApp lo armo con el número que dejó: si está incompleto, no va a abrir el chat' : '') +
+      '</p>' +
+    '</div>';
+
+  return {
+    to: para,
+    subject: 'Consulta de la web: ' + quien + (c.contacto ? ' (' + c.contacto + ')' : ''),
+    body: lineas.join('\n'),
+    htmlBody: html,
+    name: 'Consultas de llamaloafer'
+  };
+}
+
+/* Por defecto, el dueño de la planilla: así no hay ninguna dirección escrita
+   en el código, que vive en un repositorio público. Cada manera de averiguar
+   quién sos pide un permiso distinto, y pedir permisos de más por una
+   comodidad no vale la pena: si ninguna anda, queda AVISO_EMAIL, que se carga
+   una sola vez a mano en las propiedades del script. */
 function destinatarios() {
   var prop = PropertiesService.getScriptProperties().getProperty('AVISO_EMAIL');
   if (prop && prop.trim()) return prop.trim();
-  return Session.getEffectiveUser().getEmail() || '';
+  try {
+    var dueno = SpreadsheetApp.getActiveSpreadsheet().getOwner();
+    if (dueno && dueno.getEmail()) return dueno.getEmail();
+  } catch (err) { /* hace falta el permiso de Drive */ }
+  try {
+    return Session.getEffectiveUser().getEmail() || '';
+  } catch (err) { /* hace falta el permiso de userinfo.email */ }
+  return '';
 }
 
 function anotarAviso(hoja, fila, texto) {
@@ -331,9 +348,14 @@ function fila(etiqueta, valor) {
 }
 
 /* Para probar el mail sin ensuciar la planilla ni mandar una consulta inventada
-   desde la web: Ejecutar → probarAviso. Escribe cero filas. */
+   desde la web: Ejecutar → probarAviso. Escribe cero filas.
+
+   Manda sin try/catch a propósito. La primera vez Google va a pedirte permiso
+   para mandar mails en tu nombre: es acá donde se da, una sola vez. Si el
+   permiso se diera dentro de avisarPorMail(), el catch se comería el pedido y
+   no habría manera de concederlo. */
 function probarAviso() {
-  var r = avisarPorMail({
+  var mail = armarAviso({
     id: 'prueba00-0000-0000',
     nombre: 'PRUEBA (no es una consulta real)',
     contacto: '11 5037-9426',
@@ -341,8 +363,10 @@ function probarAviso() {
     origen: 'pidio que lo contacten',
     recibido: new Date()
   });
-  Logger.log(r);
-  return r;
+  if (!mail) throw new Error('No sé a qué dirección avisarte: cargá AVISO_EMAIL en las propiedades del script.');
+  MailApp.sendEmail(mail);
+  Logger.log('mandado a ' + mail.to);
+  return 'mandado a ' + mail.to;
 }
 
 function buscarId(hoja, id) {
